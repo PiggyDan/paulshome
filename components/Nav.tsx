@@ -28,7 +28,6 @@ export default function Nav() {
     ["/#services", t.nav.services],
     ["/#how", t.nav.how],
     ["/#about", t.nav.about],
-    ["/book", t.nav.quote],
   ];
 
   return (
@@ -46,12 +45,13 @@ export default function Nav() {
           {links.map(([href, label]) => (
             <Link key={href} href={href} className="nav-link">{label}</Link>
           ))}
-          <a href={PHONE_HREF} className="nav-cta">{PHONE}</a>
+          <a href={PHONE_HREF} className="nav-link">{PHONE}</a>
         </div>
         <div className="prefs">
           <LangSwitch />
           <ThemeToggle />
         </div>
+        <Link href="/book" className="nav-cta">{t.nav.quote}</Link>
         <button className="menu-toggle" aria-expanded={open} aria-label={t.nav.menu} onClick={() => setOpen(!open)}>
           <span /><span />
         </button>
@@ -67,11 +67,11 @@ export default function Nav() {
             transition={{ duration: 0.35, ease: EASE }}
             onClick={() => setOpen(false)}
           >
-            {[...links, [PHONE_HREF, PHONE]].map(([href, label], i) => (
+            {[...links, [PHONE_HREF, PHONE], ["/book", t.nav.quote]].map(([href, label], i) => (
               <motion.a
                 key={href}
                 href={href}
-                className={href === PHONE_HREF ? "nav-cta" : ""}
+                className={href === "/book" ? "nav-cta" : ""}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.04 * i, ease: EASE }}

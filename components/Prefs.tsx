@@ -42,11 +42,10 @@ export function LangSwitch() {
 
 export function ThemeToggle() {
   const { t } = useLang();
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
-    const attr = document.documentElement.dataset.theme;
-    setDark(attr ? attr === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+    setDark(document.documentElement.dataset.theme !== "light");
   }, []);
 
   const toggle = () => {

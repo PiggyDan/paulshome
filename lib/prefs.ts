@@ -7,8 +7,8 @@ export function getLang(): Lang {
   return cookies().get("lang")?.value === "mn" ? "mn" : "en";
 }
 
-/** Explicit choice from the toggle; undefined means "follow the device setting". */
-export function getTheme(): Theme | undefined {
+/** Dark is the house style; the header toggle can switch to light. */
+export function getTheme(): Theme {
   const v = cookies().get("theme")?.value;
-  return v === "light" || v === "dark" ? v : undefined;
+  return v === "light" ? "light" : "dark";
 }

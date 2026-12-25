@@ -43,7 +43,7 @@ export default async function BookPage({ searchParams }: { searchParams: { servi
             <ol className="mini-steps">
               {t.how.steps.map(([stepTitle, text], i) => (
                 <li key={i}>
-                  <span className="step-num">{i + 1}</span>
+                  <span className="step-num">{String(i + 1).padStart(2, "0")}</span>
                   <div><strong>{stepTitle}</strong><p>{text}</p></div>
                 </li>
               ))}

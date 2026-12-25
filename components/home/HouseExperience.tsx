@@ -6,7 +6,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
 import Icon from "@/components/Icon";
 import { captionAt, renovation, STAGES, stageIndex } from "@/components/house/timeline";
-import type { HouseCopy } from "./copy";
+import type { HeroCard, HouseCopy } from "./copy";
 
 // three.js only loads in the browser, after the page is interactive.
 const Scene = dynamic(() => import("@/components/house/Scene"), { ssr: false });
@@ -24,20 +24,15 @@ function canWebGL() {
   }
 }
 
-/** Follows the site theme: the header toggle (data-theme) wins, otherwise the device setting. */
+/** Follows the site theme: dark unless the header toggle set data-theme to light. */
 function useNight() {
-  const [night, setNight] = useState(false);
+  const [night, setNight] = useState(true);
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const read = () => {
-      const attr = document.documentElement.dataset.theme;
-      setNight(attr ? attr === "dark" : mq.matches);
-    };
+    const read = () => setNight(document.documentElement.dataset.theme !== "light");
     read();
-    mq.addEventListener("change", read);
     const mo = new MutationObserver(read);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => { mq.removeEventListener("change", read); mo.disconnect(); };
+    return () => mo.disconnect();
   }, []);
   return night;
 }
@@ -59,6 +54,21 @@ function Words({ text, delay = 0 }: { text: string; delay?: number }) {
             </motion.span>
           </span>{" "}
         </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** The three promise cards along the bottom of the hero. */
+function HeroCards({ cards }: { cards: HeroCard[] }) {
+  return (
+    <>
+      {cards.map((c) => (
+        <div key={c.title} className="card hero-card">
+          <span className="tag-pill">{c.tag}</span>
+          <strong><Icon name={c.icon} size={32} stroke={1.5} /> {c.title}</strong>
+          <p>{c.text}</p>
+        </div>
       ))}
     </>
   );
@@ -122,6 +132,7 @@ export default function HouseExperience({ copy, phone, phoneHref }: { copy: Hous
   const cap = caption && copy.captions[caption];
 
   return (
+    <>
     <section id="home" ref={ref} className="xp" aria-label={copy.stagesLabel}>
       <div className="xp-sticky">
         <div className={`xp-canvas${ready ? " on" : ""}`}>
@@ -139,11 +150,11 @@ export default function HouseExperience({ copy, phone, phoneHref }: { copy: Hous
 
         <div className="xp-scrim" aria-hidden="true" />
 
-        <div className={`xp-copy${big ? " big" : ""}`}>
+        <div className={`xp-copy${big ? " big" : ""}${stage === 0 ? " intro" : ""}`}>
           <AnimatePresence mode="wait">
             <motion.div key={stage} className="xp-copy-inner" exit={{ opacity: 0, transition: { duration: 0.35 } }}>
               <motion.p className="xp-kicker" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: EASE }}>
-                <span>{String(stage + 1).padStart(2, "0")}</span> {s.label}
+                {s.kicker ?? <><span>{String(stage + 1).padStart(2, "0")}</span> {s.label}</>}
               </motion.p>
               <Title className="xp-title"><Words text={s.title} delay={0.05} /></Title>
               {s.sub && (
@@ -160,6 +171,14 @@ export default function HouseExperience({ copy, phone, phoneHref }: { copy: Hous
             </motion.div>
           </AnimatePresence>
         </div>
+
+        <AnimatePresence>
+          {stage === 0 && (
+            <motion.div className="shell hero-cards inside" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24, transition: { duration: 0.35 } }} transition={{ duration: 0.7, delay: 0.3, ease: EASE }}>
+              <HeroCards cards={copy.cards} />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <AnimatePresence>
           {cap && (
@@ -202,6 +221,9 @@ export default function HouseExperience({ copy, phone, phoneHref }: { copy: Hous
         </motion.a>
       </div>
     </section>
+    {/* Phones and short screens have no room for the cards inside the hero. */}
+    <div className="shell hero-cards below"><HeroCards cards={copy.cards} /></div>
+    </>
   );
 }
 
@@ -226,7 +248,7 @@ function Fallback({ copy, phone, phoneHref }: { copy: HouseCopy; phone: string; 
               <Image src={`/projects/${PHOTOS[i]}.jpg`} alt="" fill sizes="(max-width: 900px) 100vw, 60vw" priority={i === 0} />
             </div>
             <div className="xpf-text">
-              <p className="xp-kicker"><span>{String(i + 1).padStart(2, "0")}</span> {st.label}</p>
+              <p className="xp-kicker">{st.kicker ?? <><span>{String(i + 1).padStart(2, "0")}</span> {st.label}</>}</p>
               <Title className="xp-title">{st.title}</Title>
               {st.sub && <p className="xp-sub">{st.sub}</p>}
               {(i === 0 || i === copy.stages.length - 1) && (
@@ -239,6 +261,7 @@ function Fallback({ copy, phone, phoneHref }: { copy: HouseCopy; phone: string; 
           </motion.article>
         );
       })}
+      <div className="shell hero-cards"><HeroCards cards={copy.cards} /></div>
     </section>
   );
 }

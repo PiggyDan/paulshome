@@ -18,8 +18,8 @@ type Props = {
 };
 
 const PALETTE = {
-  day: { bg: "#e7e1d5", sky: "#f6f1e8", ground: "#9c8b70", hemi: 0.75, sun: "#fff1de", sunI: 2.9, env: 0.7 },
-  night: { bg: "#1b1a18", sky: "#5b6170", ground: "#2b2520", hemi: 0.35, sun: "#b9c4dd", sunI: 0.75, env: 0.25 },
+  day: { bg: "#e6e4e0", sky: "#f6f1e8", ground: "#9c8b70", hemi: 0.75, sun: "#fff1de", sunI: 2.9, env: 0.7 },
+  night: { bg: "#141414", sky: "#5b6170", ground: "#2b2520", hemi: 0.35, sun: "#b9c4dd", sunI: 0.75, env: 0.25 },
   dusk: { bg: "#dcc0a6", sky: "#f2d2b2", ground: "#7d6450", hemi: 0.55, sun: "#ffad62", sunI: 2.2, env: 0.45 },
 };
 
@@ -42,7 +42,7 @@ function Lights({ night, shadow }: { night: boolean; shadow: number }) {
     const d = dusk(p.get());
     const base = night ? PALETTE.night : PALETTE.day;
     const mix = (from: string, to: string, t: number, out: THREE.Color) => out.set(from).lerp(c.b.set(to), t);
-    mix(base.bg, night ? "#2a211c" : PALETTE.dusk.bg, d, c.bg);
+    mix(base.bg, night ? "#1d1916" : PALETTE.dusk.bg, d, c.bg);
     (scene.fog as THREE.Fog).color.copy(c.bg);
     mix(base.sun, PALETTE.dusk.sun, d, sun.current.color);
     sun.current.intensity = lerp(base.sunI, night ? 1.0 : PALETTE.dusk.sunI, d);
@@ -122,7 +122,8 @@ function CameraRig() {
     const hero = 1 - smooth(0.1, 0.15, v) + smooth(0.9, 0.95, v);
     const wide = aspect >= 1.1;
     const tx = wide ? -(0.1 + 0.1 * hero) * size.width : 0;
-    const ty = wide ? 0 : (0.1 + 0.06 * hero) * size.height;
+    // The opening shot also sits a little higher, above the hero cards.
+    const ty = wide ? 0.09 * (1 - smooth(0.1, 0.15, v)) * size.height : (0.1 + 0.06 * hero) * size.height;
     s.shift.x += (tx - s.shift.x) * k;
     s.shift.y += (ty - s.shift.y) * k;
     const cam = camera as THREE.PerspectiveCamera;

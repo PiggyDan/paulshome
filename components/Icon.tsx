@@ -17,12 +17,14 @@ const PATHS: Record<string, string> = {
   moon: "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z",
   back: "M19 12H5M11 18l-6-6 6-6",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2",
+  quote: "M6 3h9l4 4v14H6zM15 3v4h4M9.5 12h6M9.5 16h4",
+  chevron: "M9 6l6 6-6 6",
   star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
 };
 
-export default function Icon({ name, size = 22 }: { name: string; size?: number }) {
+export default function Icon({ name, size = 22, stroke = 1.8 }: { name: string; size?: number; stroke?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={PATHS[name] ?? PATHS.repairs} />
     </svg>
   );

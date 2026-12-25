@@ -5,11 +5,10 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import Icon from "./Icon";
 import { useLang } from "./Prefs";
-import { fmt } from "@/lib/i18n";
 import type { Category } from "@/lib/catalog";
 
 export type ServiceCard = { slug: string; category: Category; title: string; description: string };
-type Cat = { id: Category; label: string; blurb: string };
+type Cat = { id: Category; label: string };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -35,27 +34,6 @@ export default function ServiceExplorer({ services, categories }: { services: Se
 
   return (
     <>
-      <div className="cat-grid">
-        {categories.map((c, i) => (
-          <motion.button
-            key={c.id}
-            className={`cat-card${active === c.id ? " active" : ""}`}
-            onClick={() => setActive(active === c.id ? "all" : c.id)}
-            aria-pressed={active === c.id}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.7, delay: i * 0.08, ease: EASE }}
-          >
-            <span className="cat-num">{String(i + 1).padStart(2, "0")}</span>
-            <span className="cat-icon"><Icon name={c.id} size={24} /></span>
-            <strong>{c.label}</strong>
-            <span className="cat-blurb">{c.blurb}</span>
-            <em>{fmt(t.services.count, { n: services.filter((s) => s.category === c.id).length })}</em>
-          </motion.button>
-        ))}
-      </div>
-
       <div className="filter-row" role="tablist">
         <button role="tab" aria-selected={active === "all"} className={active === "all" ? "on" : ""} onClick={() => setActive("all")}>{t.services.all}</button>
         {categories.map((c) => (
@@ -76,7 +54,7 @@ export default function ServiceExplorer({ services, categories }: { services: Se
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.45, ease: EASE }}
             >
-              <Link className="service-item" href={`/services/${s.slug}`}>
+              <Link className="card service-item" href={`/services/${s.slug}`}>
                 <span className="service-icon"><Icon name={s.category} /></span>
                 <div>
                   <h3>{s.title}</h3>

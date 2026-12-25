@@ -79,7 +79,7 @@ export default async function ServicePage({ params }: Props) {
             <ol className="mini-steps">
               {t.how.steps.map(([stepTitle, text], i) => (
                 <li key={i}>
-                  <span className="step-num">{i + 1}</span>
+                  <span className="step-num">{String(i + 1).padStart(2, "0")}</span>
                   <div><strong>{stepTitle}</strong><p>{text}</p></div>
                 </li>
               ))}
@@ -104,7 +104,7 @@ export default async function ServicePage({ params }: Props) {
             <h2 className="detail-h2">{fmt(t.detail.related, { category: categoryLabel })}</h2>
             <div className="service-list">
               {related.map((s) => (
-                <Link className="service-item" key={s.id} href={`/services/${s.slug}`}>
+                <Link className="card service-item" key={s.id} href={`/services/${s.slug}`}>
                   <span className="service-icon"><Icon name={s.category} /></span>
                   <div>
                     <h3>{loc(s.title, lang)}</h3>

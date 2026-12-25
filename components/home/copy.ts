@@ -9,10 +9,10 @@ const extra = {
   en: {
     exterior: "Exterior",
     structure: "Structure",
-    structureTitle: "Built from the ground up.",
+    structureTitle: "Solid from the ground up.",
     structureSub: "Foundation. Frame. Walls. Roof.",
     interior: "Interior",
-    interiorTitle: "Rooms made to live in.",
+    interiorTitle: "Rooms you'll enjoy.",
     finish: "Finished",
     scroll: "Scroll to explore",
     loading: "Preparing the house",
@@ -31,6 +31,7 @@ const extra = {
     },
     stagesLabel: "Chapters",
     skip: "Skip to services",
+    cardTags: ["Quality", "Honesty", "Experience"],
   },
   mn: {
     exterior: "Гадна тал",
@@ -57,17 +58,21 @@ const extra = {
     },
     stagesLabel: "Бүлгүүд",
     skip: "Үйлчилгээ рүү очих",
+    cardTags: ["Чанар", "Итгэл", "Туршлага"],
   },
 };
 
-export type StageCopy = { id: StageId; label: string; title: string; sub?: string };
+const CARD_ICONS = ["shield", "chat", "star"];
+
+export type StageCopy = { id: StageId; label: string; title: string; sub?: string; kicker?: string };
+export type HeroCard = { icon: string; tag: string; title: string; text: string };
 
 export function houseCopy(lang: Lang) {
   const t = DICT[lang];
   const x = extra[lang];
   const cat = (id: string) => CATEGORIES.find((c) => c.id === id)!;
   const stages: StageCopy[] = [
-    { id: "exterior", label: x.exterior, title: `${t.hero.h1a} ${t.hero.h1b}`, sub: t.hero.pill },
+    { id: "exterior", label: x.exterior, title: `${t.hero.h1a} ${t.hero.h1b}`, sub: t.hero.copy, kicker: t.hero.pill },
     { id: "structure", label: x.structure, title: x.structureTitle, sub: x.structureSub },
     { id: "interior", label: x.interior, title: x.interiorTitle },
     { id: "woodwork", label: loc(cat("woodwork").label, lang), title: loc(cat("woodwork").blurb, lang) },
@@ -76,6 +81,7 @@ export function houseCopy(lang: Lang) {
   ];
   return {
     stages,
+    cards: t.about.promises.map(([title, text], i): HeroCard => ({ icon: CARD_ICONS[i], tag: x.cardTags[i], title, text })),
     captions: x.captions as Record<string, string>,
     scroll: x.scroll,
     loading: x.loading,
